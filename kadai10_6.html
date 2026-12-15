@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+		<script src="../../p5.js"></script>
+	</head>
+
+	<body>
+		<script>
+			function drawAxis(){
+					push();
+							strokeWeight(1);
+							// x axis
+							stroke(255,0,0);
+							line(0,0,0, 10,0,0);
+							// y axis
+							stroke(0,255,0);
+							line(0,0,0, 0,10,0);
+							// z axis
+							stroke(0,0,255);
+							line(0,0,0, 0,0,10);
+					pop();
+			}
+
+			class Vector3F{ constructor(x,y,z) {this.x=x; this.y=y; this.z=z;} }
+			// setting of mars
+			const g=-3.7278658 , m=2, c=0.4;
+
+			// setting of display
+			const pixel_per_meter=15;
+
+			// status of motion
+			let force=new Vector3F(0,0,0), position=new Vector3F(0,0,0), velocity=new Vector3F(0,0,0);
+
+			// setting of rocket
+			const power_from_car={nozzel:80, engine:50};
+
+			async function setup(){
+				createCanvas(1000,500,WEBGL);
+				camera(	500,500,0,
+						0,0,0,
+						0,-1,0);
+				position.y=pixel_per_meter/2;
+			}
+
+			function draw(){
+				orbitControl();
+				background(244,138,54);
+				drawAxis();
+
+				// F[N]	=	m[kg] * a[m/s^2]
+				// a[m/s^2]	=	F[N] / m[kg]
+				// dv[m/s]	=	a[m/s^2] * dt[s]
+				// dpos[m]	=	dv[m/s] * dt[s]
+				const is_on_ground=position.y<pixel_per_meter/2;
+				force.x=0; force.y=0; force.z=0;
+				force.x+=-c*velocity.x + (keyIsDown('w')-keyIsDown('s'))*power_from_car.engine;
+				force.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
+				force.z+=-c*velocity.z + (keyIsDown('a')-keyIsDown('d'))*power_from_car.engine;
+				const dt=deltaTime/1000;
+				const acceleration=new Vector3F(pixel_per_meter*force.x/m, pixel_per_meter*force.y/m, pixel_per_meter*force.z/m);
+				const delta_velocity=new Vector3F(acceleration.x*dt, acceleration.y*dt, acceleration.z*dt);
+				velocity.x+=delta_velocity.x; velocity.y+=delta_velocity.y; velocity.z+=delta_velocity.z;
+				const delta_position=new Vector3F(velocity.x*dt, velocity.y*dt, velocity.z*dt);
+				position.x+=delta_position.x; position.y+=delta_position.y; position.z+=delta_position.z;
+				if(is_on_ground) {position.y=pixel_per_meter/2; velocity.y=0;}
+				console.log(position);
+
+				push();
+					rotateX(PI/2);
+					plane(30*pixel_per_meter);
+				pop();
+				push(); // car
+					push(); // body
+						translate(position.x, position.y, position.z);
+						fill(100,100,100);
+						box(pixel_per_meter);
+					pop();
+				pop();
+			}
+
+		</script>
+	</body>
+</html>

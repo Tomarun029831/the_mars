@@ -30,10 +30,11 @@
 			const pixel_per_meter=15;
 
 			// status of motion
-			let force=new Vector3F(0,0,0), position=new Vector3F(0,0,0), velocity=new Vector3F(0,0,0);
+			let F=new Vector3F(0,0,0), position=new Vector3F(0,0,0), velocity=new Vector3F(0,0,0);
 
 			// setting of rocket
-			const power_from_car={nozzel:80, engine:50};
+			const power_from_car={nozzel:80, engine:50}, carve_factor=0.2;
+			let arm_radian=0, direction_of_car=new Vector3F(1,0,0);
 
 			async function setup(){
 				createCanvas(1000,500,WEBGL);
@@ -53,12 +54,18 @@
 				// dv[m/s]	=	a[m/s^2] * dt[s]
 				// dpos[m]	=	dv[m/s] * dt[s]
 				const is_on_ground=position.y<pixel_per_meter/2;
-				force.x=0; force.y=0; force.z=0;
-				force.x+=-c*velocity.x + (keyIsDown('w')-keyIsDown('s'))*power_from_car.engine;
-				force.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
-				force.z+=-c*velocity.z + (keyIsDown('a')-keyIsDown('d'))*power_from_car.engine;
+				arm_radian+=keyIsDown('f')*1/PI; // HACK: need to stop arms by threshold
+
+				// HACK: how I take a curve
+				direction_of_car.x=!(keyIsDown('a')|keyIsDown('d'));
+				direction_of_car.z+=((keyIsDown('a')-keyIsDown('d'))-direction_of_car.z)*carve_factor;
+
+				F.x=0; F.y=0; F.z=0;
+				F.x+=-c*velocity.x + (keyIsDown('w')-keyIsDown('s'))*direction_of_car.x*power_from_car.engine;
+				F.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
+				F.z+=-c*velocity.z + (keyIsDown('w')-keyIsDown('s'))*direction_of_car.z*power_from_car.engine;
 				const dt=deltaTime/1000;
-				const acceleration=new Vector3F(pixel_per_meter*force.x/m, pixel_per_meter*force.y/m, pixel_per_meter*force.z/m);
+				const acceleration=new Vector3F(pixel_per_meter*F.x/m, pixel_per_meter*F.y/m, pixel_per_meter*F.z/m);
 				const delta_velocity=new Vector3F(acceleration.x*dt, acceleration.y*dt, acceleration.z*dt);
 				velocity.x+=delta_velocity.x; velocity.y+=delta_velocity.y; velocity.z+=delta_velocity.z;
 				const delta_position=new Vector3F(velocity.x*dt, velocity.y*dt, velocity.z*dt);
@@ -74,7 +81,82 @@
 					push(); // body
 						translate(position.x, position.y, position.z);
 						fill(100,100,100);
-						box(pixel_per_meter);
+						box(pixel_per_meter,pixel_per_meter/2,pixel_per_meter/2);
+					pop();
+
+					push(); // wheel0
+						push();
+							translate(position.x+pixel_per_meter/2, position.y-pixel_per_meter/4, position.z+pixel_per_meter/4);
+							fill(0,0,0);
+							box(pixel_per_meter/4);
+						pop();
+						push();
+							translate(position.x+pixel_per_meter/2, position.y-pixel_per_meter/4, position.z+pixel_per_meter/3);
+							noStroke();
+							fill(255,255,255);
+							box(pixel_per_meter/6);
+						pop();
+					pop();
+					push(); // wheel1
+						push();
+							translate(position.x+pixel_per_meter/2, position.y-pixel_per_meter/4, position.z-pixel_per_meter/4);
+							fill(0,0,0);
+							box(pixel_per_meter/4);
+						pop();
+						push();
+							translate(position.x+pixel_per_meter/2, position.y-pixel_per_meter/4, position.z-pixel_per_meter/3);
+							noStroke();
+							fill(255,255,255);
+							box(pixel_per_meter/6);
+						pop();
+					pop();
+					push(); // wheel2
+						push();
+							translate(position.x-pixel_per_meter/2, position.y-pixel_per_meter/4, position.z+pixel_per_meter/4);
+							fill(0,0,0);
+							box(pixel_per_meter/4);
+						pop();
+						push();
+							translate(position.x-pixel_per_meter/2, position.y-pixel_per_meter/4, position.z+pixel_per_meter/3);
+							noStroke();
+							fill(255,255,255);
+							box(pixel_per_meter/6);
+						pop();
+					pop();
+					push(); // wheel3
+						push();
+							translate(position.x-pixel_per_meter/2, position.y-pixel_per_meter/4, position.z-pixel_per_meter/4);
+							fill(0,0,0);
+							box(pixel_per_meter/4);
+						pop();
+						push();
+							translate(position.x-pixel_per_meter/2, position.y-pixel_per_meter/4, position.z-pixel_per_meter/3);
+							noStroke();
+							fill(255,255,255);
+							box(pixel_per_meter/6);
+						pop();
+					pop();
+						push(); // arm0
+							push();
+								translate(position.x+pixel_per_meter*2/3, position.y-pixel_per_meter/16, position.z-pixel_per_meter/8);
+								translate(-pixel_per_meter/4,0,0);
+								rotateY(sin(arm_radian));
+								translate(pixel_per_meter/4,0,0);
+								fill(100);
+								box(pixel_per_meter/2, pixel_per_meter/8, pixel_per_meter/8);
+							pop();
+						pop();
+						push(); // arm1
+							push();
+								translate(position.x+pixel_per_meter*2/3, position.y-pixel_per_meter/16, position.z+pixel_per_meter/8);
+								translate(-pixel_per_meter/4,0,0);
+								rotateY(-sin(arm_radian));
+								translate(pixel_per_meter/4,0,0);
+								fill(100);
+								box(pixel_per_meter/2, pixel_per_meter/8, pixel_per_meter/8);
+							pop();
+						pop();
+					push();
 					pop();
 				pop();
 			}

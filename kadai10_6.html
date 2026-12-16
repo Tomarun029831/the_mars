@@ -32,7 +32,6 @@
 						fill(100,100,100);
 						box(pixel_per_meter,pixel_per_meter/2,pixel_per_meter/2);
 					pop();
-
 					push(); // wheel0
 						push();
 							translate(pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/4);
@@ -63,7 +62,6 @@
 							box(pixel_per_meter/6);
 						pop();
 					pop();
-
 					push(); // wheel2
 						push();
 							translate(-pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/4);
@@ -113,7 +111,6 @@
 				pop();
 			}
 
-			class Vector3F{ constructor(x,y,z) {this.x=x; this.y=y; this.z=z;} }
 			// setting of mars
 			const g=-3.7278658 , m=2, c=0.4;
 
@@ -121,7 +118,7 @@
 			const pixel_per_meter=15;
 
 			// status of motion
-			let F=new Vector3F(0,0,0), position=new Vector3F(0,0,0), velocity=new Vector3F(0,0,0);
+			let F={x:0,y:0,z:0}, position={x:0,y:0,z:0}, velocity={x:0,y:0,z:0};
 
 			// setting of car
 			const power_from_car={nozzel:80, engine:100}, carve_factor=Math.PI/60, front_wheel_radian=Math.PI/7, camera_distance=500;
@@ -151,10 +148,10 @@
 				rolling_radian_of_car.yaw+=(keyIsDown('w')|keyIsDown('s'))*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
 
 				const dt=deltaTime/1000;
-				const acceleration=new Vector3F(pixel_per_meter*F.x/m, pixel_per_meter*F.y/m, pixel_per_meter*F.z/m);
-				const delta_velocity=new Vector3F(acceleration.x*dt, acceleration.y*dt, acceleration.z*dt);
+				const acceleration={x:pixel_per_meter*F.x/m, y:pixel_per_meter*F.y/m, z:pixel_per_meter*F.z/m};
+				const delta_velocity={x:acceleration.x*dt, y:acceleration.y*dt, z:acceleration.z*dt};
 				velocity.x+=delta_velocity.x; velocity.y+=delta_velocity.y; velocity.z+=delta_velocity.z;
-				const delta_position=new Vector3F(velocity.x*dt, velocity.y*dt, velocity.z*dt);
+				const delta_position={x:velocity.x*dt, y:velocity.y*dt, z:velocity.z*dt};
 				position.x+=delta_position.x; position.y+=delta_position.y; position.z+=delta_position.z;
 				if(is_on_ground) {position.y=pixel_per_meter/2; velocity.y=0;}
 

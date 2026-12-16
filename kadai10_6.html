@@ -112,7 +112,12 @@
 			}
 
 			// setting of mars
-			const g=-3.7278658 , m=2, c=0.4;
+			const g=-3.7278658 , m=2, c=0.1;
+			const domain={generator:(x, z) => {
+				if(x*x+z*z<=100*pixel_per_meter*pixel_per_meter) return (x*x+z*z)/500-20;
+				else if(100*pixel_per_meter*pixel_per_meter<x*x+z*z && x*x+z*z<=Math.pow(16,2)*pixel_per_meter*pixel_per_meter) return 120-(x*x+z*z)/500;
+				else return 0;
+			} ,min:{x:-500,z:-500}, max:{x:500,z:500}, delta:35};
 
 			// setting of display
 			const pixel_per_meter=15;
@@ -121,7 +126,7 @@
 			let F={x:0,y:0,z:0}, position={x:0,y:0,z:0}, velocity={x:0,y:0,z:0};
 
 			// setting of car
-			const power_from_car={nozzel:80, engine:100}, carve_factor=Math.PI/60, front_wheel_radian=Math.PI/7, camera_distance=500;
+			const power_from_car={nozzel:80, engine:25}, carve_factor=Math.PI/60, front_wheel_radian=Math.PI/7, camera_distance=250;
 			let arm_radian=0, rolling_radian_of_car={yaw:0, roll:0, pitch: 0}, smoothed_camera_yaw=0; // order of appling a car: yaw -> roll -> pitch
 
 			async function setup(){
@@ -138,14 +143,17 @@
 				// a[m/s^2]	=	F[N] / m[kg]
 				// dv[m/s]	=	a[m/s^2] * dt[s]
 				// dpos[m]	=	dv[m/s] * dt[s]
-				const is_on_ground=position.y<pixel_per_meter/2;
+				const old_position={x:position.x,y:position.y,z:position.z};
+				const is_on_ground=(old_position.y-(pixel_per_meter))<domain.generator(old_position.x,old_position.z);
+				if(is_on_ground) {position.y=domain.generator(old_position.x,old_position.z)+pixel_per_meter/2; velocity.y=0;}
 				arm_radian+=keyIsDown('j')*1/PI; // HACK: need to stop arms by threshold
 
+				const direction_at_x_axis=keyIsDown('w')-keyIsDown('s');
 				F.x=0; F.y=0; F.z=0;
-				F.x+=-c*velocity.x + is_on_ground*(keyIsDown('w')-keyIsDown('s'))*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
+				F.x+=-c*velocity.x + is_on_ground*direction_at_x_axis*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
 				F.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
-				F.z+=-c*velocity.z + is_on_ground*(keyIsDown('w')-keyIsDown('s'))*sin(rolling_radian_of_car.yaw)*power_from_car.engine;
-				rolling_radian_of_car.yaw+=(keyIsDown('w')|keyIsDown('s'))*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
+				F.z+=-c*velocity.z + is_on_ground*direction_at_x_axis*sin(rolling_radian_of_car.yaw)*power_from_car.engine;
+				rolling_radian_of_car.yaw+=is_on_ground*(keyIsDown('w')|keyIsDown('s'))*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
 
 				const dt=deltaTime/1000;
 				const acceleration={x:pixel_per_meter*F.x/m, y:pixel_per_meter*F.y/m, z:pixel_per_meter*F.z/m};
@@ -153,19 +161,24 @@
 				velocity.x+=delta_velocity.x; velocity.y+=delta_velocity.y; velocity.z+=delta_velocity.z;
 				const delta_position={x:velocity.x*dt, y:velocity.y*dt, z:velocity.z*dt};
 				position.x+=delta_position.x; position.y+=delta_position.y; position.z+=delta_position.z;
-				if(is_on_ground) {position.y=pixel_per_meter/2; velocity.y=0;}
 
 				push();
-					rotateX(PI/2);
-					plane(30*pixel_per_meter);
+					for (let x = domain.min.x; x < domain.max.x; x += domain.delta) {
+						beginShape(TRIANGLE_STRIP);
+						for (let z = domain.min.z; z <= domain.max.z; z += domain.delta) {
+							vertex(x, domain.generator(x, z), z);
+							vertex(x + domain.delta, domain.generator(x + domain.delta, z), z);
+						}
+						endShape();
+					}
 				pop();
 				push();
 					translate(position.x, position.y, position.z);
-					drawCar(arm_radian, rolling_radian_of_car, (-keyIsDown('a')+keyIsDown('d'))*front_wheel_radian);
+					drawCar(arm_radian, rolling_radian_of_car, (keyIsDown('d')-keyIsDown('a'))*front_wheel_radian);
 				pop();
 
 				smoothed_camera_yaw+=(rolling_radian_of_car.yaw-smoothed_camera_yaw)*0.02;
-				camera(	position.x+camera_distance*cos(PI+smoothed_camera_yaw),position.y+camera_distance,position.z+camera_distance*sin(PI+smoothed_camera_yaw),
+				camera(	position.x+camera_distance*cos(PI+smoothed_camera_yaw),position.y+camera_distance/2,position.z+camera_distance*sin(PI+smoothed_camera_yaw),
 						position.x,position.y,position.z,
 						0,-1,0);
 			}

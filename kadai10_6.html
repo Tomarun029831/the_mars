@@ -169,7 +169,7 @@
 				if(is_on_ground) {position.y=domain.generator(old_position.x,old_position.z)+1/2; velocity.y=0;}
 				arm_radian+=keyIsDown('j')*1/PI; // HACK: need to stop arms by threshold
 
-				const direction_at_x_axis=keyIsDown('w')-keyIsDown('s');
+				const direction_at_x_axis=keyIsDown('w')-keyIsDown('s'), direction_at_z_axis=keyIsDown('d')-keyIsDown('a');
 				F.x=0; F.y=0; F.z=0;
 				F.x+=-c*velocity.x + is_on_ground*direction_at_x_axis*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
 				F.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
@@ -191,7 +191,7 @@
 				position.z+=delta_position.z;
 
 				wheels_pitch_radian+=-direction_at_x_axis*100*(delta_position.x*delta_position.x+delta_position.z*delta_position.z);
-				rolling_radian_of_car.yaw+=is_on_ground*(direction_at_x_axis)*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
+				rolling_radian_of_car.yaw+=is_on_ground*direction_at_x_axis*-direction_at_z_axis*carve_factor;
 				rolling_radian_of_car.roll=atan(-domain.delta_generator(old_position.x,old_position.z).delta_z);
 				rolling_radian_of_car.pitch=atan(domain.delta_generator(old_position.x,old_position.z).delta_x);
 
@@ -221,7 +221,7 @@
 					push();
 						translate(pixel_per_meter*position.x, pixel_per_meter*position.y, pixel_per_meter*position.z);
 						scale(pixel_per_meter);
-						draw_car(arm_radian, rolling_radian_of_car, (keyIsDown('d')-keyIsDown('a'))*front_wheel_radian, wheels_pitch_radian);
+						draw_car(arm_radian, rolling_radian_of_car, direction_at_z_axis*front_wheel_radian, wheels_pitch_radian);
 					pop();
 				pop();
 

@@ -2,7 +2,7 @@
 <html>
 	<head>
 		<script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
-		<script src="../../p5.js"></script>
+		<!-- <script src="../../p5.js"></script> -->
 	</head>
 
 	<body>
@@ -22,118 +22,139 @@
 					pop();
 			}
 
-			function drawCar(arm_radian, rolling_radian_of_car, front_wheel_radian){
+			function draw_car(arm_radian, rolling_radian_of_car, front_wheel_yaw_radian, wheels_pitch_radian){
 				push(); // car
+					// HACK: apply rolling
 					rotateY(-rolling_radian_of_car.yaw);
-					rotateX(rolling_radian_of_car.roll);
 					rotateZ(rolling_radian_of_car.pitch);
+					rotateX(rolling_radian_of_car.roll);
+
 					push(); // body
-						translate(0,0,0);
 						fill(100,100,100);
-						box(pixel_per_meter,pixel_per_meter/2,pixel_per_meter/2);
+						box(1,1/2,1/2);
 					pop();
-					push(); // wheel0
+
+					push(); // wheel0 at front
+						translate(1/2, -1/4, 1/4);
 						push();
-							translate(pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/4);
-							rotateY(front_wheel_radian);
+							rotateY(front_wheel_yaw_radian);
+							rotateZ(wheels_pitch_radian);
 							fill(0,0,0);
-							box(pixel_per_meter/4);
+							box(1/4);
 						pop();
 						push();
-							translate(pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/3);
-							rotateY(front_wheel_radian);
+							rotateY(front_wheel_yaw_radian);
+							rotateZ(wheels_pitch_radian);
+							translate(0, 0, 1/12);
 							noStroke();
 							fill(255,255,255);
-							box(pixel_per_meter/6);
+							box(1/8);
 						pop();
 					pop();
-					push(); // wheel1
+					push(); // wheel1 at front
+						translate(1/2, -1/4, -1/4);
 						push();
-							translate(pixel_per_meter/2, -pixel_per_meter/4, -pixel_per_meter/4);
-							rotateY(front_wheel_radian);
+							rotateY(front_wheel_yaw_radian);
+							rotateZ(wheels_pitch_radian);
 							fill(0,0,0);
-							box(pixel_per_meter/4);
+							box(1/4);
 						pop();
 						push();
-							translate(pixel_per_meter/2, -pixel_per_meter/4, -pixel_per_meter/3);
-							rotateY(front_wheel_radian);
+							rotateY(front_wheel_yaw_radian);
+							rotateZ(wheels_pitch_radian);
+							translate(0, 0, -1/12);
 							noStroke();
 							fill(255,255,255);
-							box(pixel_per_meter/6);
+							box(1/8);
 						pop();
 					pop();
-					push(); // wheel2
+					push(); // wheel2 at behind
+						translate(-1/2, -1/4, 1/4);
 						push();
-							translate(-pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/4);
+							rotateZ(wheels_pitch_radian);
 							fill(0,0,0);
-							box(pixel_per_meter/4);
+							box(1/4);
 						pop();
 						push();
-							translate(-pixel_per_meter/2, -pixel_per_meter/4, pixel_per_meter/3);
+							rotateZ(wheels_pitch_radian);
+							translate(0, 0, 1/12);
 							noStroke();
 							fill(255,255,255);
-							box(pixel_per_meter/6);
+							box(1/8);
 						pop();
 					pop();
-					push(); // wheel3
+					push(); // wheel3 at behind
+						translate(-1/2, -1/4, -1/4);
 						push();
-							translate(-pixel_per_meter/2, -pixel_per_meter/4, -pixel_per_meter/4);
+							rotateZ(wheels_pitch_radian);
 							fill(0,0,0);
-							box(pixel_per_meter/4);
+							box(1/4);
 						pop();
 						push();
-							translate(-pixel_per_meter/2, -pixel_per_meter/4, -pixel_per_meter/3);
+							rotateZ(wheels_pitch_radian);
+							translate(0, 0, -1/12);
 							noStroke();
 							fill(255,255,255);
-							box(pixel_per_meter/6);
+							box(1/8);
 						pop();
 					pop();
-						push(); // arm0
-							push();
-								translate(pixel_per_meter*2/3, -pixel_per_meter/16, -pixel_per_meter/8);
-								translate(-pixel_per_meter/4,0,0);
-								rotateY(sin(arm_radian));
-								translate(pixel_per_meter/4,0,0);
-								fill(100);
-								box(pixel_per_meter/2, pixel_per_meter/8, pixel_per_meter/8);
-							pop();
+
+					push(); // arm0
+						push();
+							translate(2/3, -1/16, -1/8);
+							translate(-1/4,0,0);
+							rotateY(sin(arm_radian));
+							translate(1/4,0,0);
+							fill(100);
+							box(1/2, 1/8, 1/8);
 						pop();
-						push(); // arm1
-							push();
-								translate(pixel_per_meter*2/3, -pixel_per_meter/16, pixel_per_meter/8);
-								translate(-pixel_per_meter/4,0,0);
-								rotateY(-sin(arm_radian));
-								translate(pixel_per_meter/4,0,0);
-								fill(100);
-								box(pixel_per_meter/2, pixel_per_meter/8, pixel_per_meter/8);
-							pop();
+					pop();
+					push(); // arm1
+						push();
+							translate(2/3, -1/16, 1/8);
+							translate(-1/4,0,0);
+							rotateY(-sin(arm_radian));
+							translate(1/4,0,0);
+							fill(100);
+							box(1/2, 1/8, 1/8);
 						pop();
+					pop();
 				pop();
 			}
 
-			// setting of mars
-			const g=-3.7278658 , m=2, c=0.1;
-			const domain={generator:(x, z) => {
-				if(x*x+z*z<=100*pixel_per_meter*pixel_per_meter) return (x*x+z*z)/500-20;
-				else if(100*pixel_per_meter*pixel_per_meter<x*x+z*z && x*x+z*z<=Math.pow(16,2)*pixel_per_meter*pixel_per_meter) return 120-(x*x+z*z)/500;
-				else return 0;
-			} ,min:{x:-500,z:-500}, max:{x:500,z:500}, delta:35};
-
 			// setting of display
 			const pixel_per_meter=15;
+
+			// setting of mars
+			const g=-3.7278658, m=2, c=5;
+			const domain={
+				generator:(x, z) => {
+					const powered_radius=x*x+z*z;
+					if(powered_radius<=5*5) return (x*x+z*z)/10;
+					else if(5*5<powered_radius && powered_radius<=7*7) return 5-(x*x+z*z)/10;
+					return 0;
+				},
+				delta_generator:(x, z) => {
+					const powered_radius=x*x+z*z;
+					if(powered_radius<=5*5) return {delta_x:x/5, delta_z:z/5}
+					else if(5*5<powered_radius && powered_radius<=7*7) return {delta_x:-x/5, delta_z:-z/5};
+					return {delta_x:0, delta_z:0};
+				}
+				,min:{x:-10,z:-10}, max:{x:10,z:10}, delta:1};
 
 			// status of motion
 			let F={x:0,y:0,z:0}, position={x:0,y:0,z:0}, velocity={x:0,y:0,z:0};
 
 			// setting of car
-			const power_from_car={nozzel:80, engine:25}, carve_factor=Math.PI/60, front_wheel_radian=Math.PI/7, camera_distance=250;
-			let arm_radian=0, rolling_radian_of_car={yaw:0, roll:0, pitch: 0}, smoothed_camera_yaw=0; // order of appling a car: yaw -> roll -> pitch
+			const power_from_car={nozzel:120, engine:25}, carve_factor=Math.PI/60, front_wheel_radian=Math.PI/7, camera_distance=30;
+			let arm_radian=0, rolling_radian_of_car={yaw:0, roll:0, pitch: 0}, smoothed_camera_yaw=0, wheels_pitch_radian=0; // order of appling a car: yaw -> roll -> pitch
 
 			async function setup(){
 				createCanvas(1000,500,WEBGL);
-				position.y=pixel_per_meter/2;
+				position.y=1/2;
 			}
 
+			let should_track_car=false;
 			function draw(){
 				orbitControl();
 				background(244,138,54);
@@ -144,8 +165,8 @@
 				// dv[m/s]	=	a[m/s^2] * dt[s]
 				// dpos[m]	=	dv[m/s] * dt[s]
 				const old_position={x:position.x,y:position.y,z:position.z};
-				const is_on_ground=(old_position.y-(pixel_per_meter))<domain.generator(old_position.x,old_position.z);
-				if(is_on_ground) {position.y=domain.generator(old_position.x,old_position.z)+pixel_per_meter/2; velocity.y=0;}
+				const is_on_ground=(old_position.y-1)<domain.generator(old_position.x,old_position.z);
+				if(is_on_ground) {position.y=domain.generator(old_position.x,old_position.z)+1/2; velocity.y=0;}
 				arm_radian+=keyIsDown('j')*1/PI; // HACK: need to stop arms by threshold
 
 				const direction_at_x_axis=keyIsDown('w')-keyIsDown('s');
@@ -153,36 +174,66 @@
 				F.x+=-c*velocity.x + is_on_ground*direction_at_x_axis*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
 				F.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
 				F.z+=-c*velocity.z + is_on_ground*direction_at_x_axis*sin(rolling_radian_of_car.yaw)*power_from_car.engine;
-				rolling_radian_of_car.yaw+=is_on_ground*(keyIsDown('w')|keyIsDown('s'))*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
+				F.x=(abs(F.x)>0.5)*F.x;
+				F.y=(abs(F.y)>0.5)*F.y;
+				F.z=(abs(F.z)>0.5)*F.z;
 
 				const dt=deltaTime/1000;
-				const acceleration={x:pixel_per_meter*F.x/m, y:pixel_per_meter*F.y/m, z:pixel_per_meter*F.z/m};
+				const acceleration={x:F.x/m, y:F.y/m, z:F.z/m};
 				const delta_velocity={x:acceleration.x*dt, y:acceleration.y*dt, z:acceleration.z*dt};
 				velocity.x+=delta_velocity.x; velocity.y+=delta_velocity.y; velocity.z+=delta_velocity.z;
+				velocity.x=(abs(velocity.x)>0.1)*velocity.x;
+				velocity.y=(abs(velocity.y)>0.1)*velocity.y;
+				velocity.z=(abs(velocity.z)>0.1)*velocity.z;
 				const delta_position={x:velocity.x*dt, y:velocity.y*dt, z:velocity.z*dt};
-				position.x+=delta_position.x; position.y+=delta_position.y; position.z+=delta_position.z;
+				position.x+=delta_position.x;
+				position.y+=delta_position.y;
+				position.z+=delta_position.z;
+
+				wheels_pitch_radian+=-direction_at_x_axis*100*(delta_position.x*delta_position.x+delta_position.z*delta_position.z);
+				rolling_radian_of_car.yaw+=is_on_ground*(direction_at_x_axis)*(keyIsDown('a')-keyIsDown('d'))*carve_factor;
+				rolling_radian_of_car.roll=atan(-domain.delta_generator(old_position.x,old_position.z).delta_z);
+				rolling_radian_of_car.pitch=atan(domain.delta_generator(old_position.x,old_position.z).delta_x);
 
 				push();
-					for (let x = domain.min.x; x < domain.max.x; x += domain.delta) {
-						beginShape(TRIANGLE_STRIP);
-						for (let z = domain.min.z; z <= domain.max.z; z += domain.delta) {
-							vertex(x, domain.generator(x, z), z);
-							vertex(x + domain.delta, domain.generator(x + domain.delta, z), z);
+					ambientLight(244,138,54);
+					directionalLight(200,200,200, cos(frameCount/100),sin(frameCount/100),0);
+					push();
+						// noStroke();
+						for(let x=domain.min.x; x<domain.max.x; x+=domain.delta) {
+							beginShape(TRIANGLE_STRIP);
+								for(let z=domain.min.z; z<=domain.max.z; z+=domain.delta) {
+									const d1=domain.delta_generator(x, z);
+									//	in right-handed coordinates:
+									//		(1,d1.delta_x,0) x (0,d1.delta_z,1) = (d1.delta_x,-1,d1.delta_z)
+									//	in left-handed coordinates:
+									//		(1,d1.delta_x,0) x (0,d1.delta_z,1) = (-1) * (d1.delta_x,-1,d1.delta_z)
+									normal(-d1.delta_x, 1, -d1.delta_z)
+									vertex(pixel_per_meter*x, pixel_per_meter*domain.generator(x, z), pixel_per_meter*z);
+
+									const d2=domain.delta_generator(x+domain.delta, z);
+									normal(-d2.delta_x, 1, -d2.delta_z)
+									vertex(pixel_per_meter*(x+domain.delta), pixel_per_meter*domain.generator(x+domain.delta, z), pixel_per_meter*z);
+								}
+							endShape();
 						}
-						endShape();
-					}
-				pop();
-				push();
-					translate(position.x, position.y, position.z);
-					drawCar(arm_radian, rolling_radian_of_car, (keyIsDown('d')-keyIsDown('a'))*front_wheel_radian);
+					pop();
+					push();
+						translate(pixel_per_meter*position.x, pixel_per_meter*position.y, pixel_per_meter*position.z);
+						scale(pixel_per_meter);
+						draw_car(arm_radian, rolling_radian_of_car, (keyIsDown('d')-keyIsDown('a'))*front_wheel_radian, wheels_pitch_radian);
+					pop();
 				pop();
 
 				smoothed_camera_yaw+=(rolling_radian_of_car.yaw-smoothed_camera_yaw)*0.02;
-				camera(	position.x+camera_distance*cos(PI+smoothed_camera_yaw),position.y+camera_distance/2,position.z+camera_distance*sin(PI+smoothed_camera_yaw),
-						position.x,position.y,position.z,
-						0,-1,0);
+				if(should_track_car) camera(	pixel_per_meter*(position.x+camera_distance*cos(PI+smoothed_camera_yaw)),pixel_per_meter*(position.y+camera_distance/2.5),pixel_per_meter*(position.z+camera_distance*sin(PI+smoothed_camera_yaw)),
+												pixel_per_meter*(position.x),pixel_per_meter*(position.y),pixel_per_meter*(position.z),
+												0,-1,0);
 			}
 
+			function keyPressed(){
+				if(key=='v') should_track_car=!should_track_car;
+			}
 		</script>
 	</body>
 </html>

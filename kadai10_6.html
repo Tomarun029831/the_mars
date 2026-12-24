@@ -147,13 +147,11 @@
 
 			async function setup(){
 				createCanvas(1000,500,WEBGL);
-				ground_img=await loadImage('./I28image_27c59990.jpg');
+				ground_img=await loadImage('./I28_mars_ground.jpg');
 				position.y=1/2;
 			}
 
-			let should_track_car=false;
 			function draw(){
-				orbitControl();
 				background(244,138,54);
 				drawAxis();
 
@@ -163,19 +161,19 @@
 				// dpos[m]	=	dv[m/s] * dt[s]
 				// d^2 x / dt^2 = a[m/s^2] => F = m * d^2 x/dt^2 (differential equation)
 				const old_position={x:position.x,y:position.y,z:position.z}, ground_old_pos=domain.generator(old_position.x,old_position.z);
-				const is_on_ground=(old_position.y-1)<ground_old_pos;
+				const is_on_ground=(old_position.y-0.6)<ground_old_pos; // BUG: old_position.y-1: a car cannot jump
 				if(is_on_ground) {position.y=ground_old_pos+1/2; velocity.y=0;}
 				arm_radian+=keyIsDown('j')*1/PI; // HACK: need to stop arms by threshold
 
-				const direction_at_x_axis=keyIsDown('w')-keyIsDown('s'), direction_at_z_axis=keyIsDown('d')-keyIsDown('a');
-				rolling_radian_of_car.yaw+=is_on_ground*direction_at_x_axis*-direction_at_z_axis*carve_factor;
+				const forward_direction=keyIsDown('w')-keyIsDown('s'), rightward_direction=keyIsDown('d')-keyIsDown('a');
+				rolling_radian_of_car.yaw+=is_on_ground*forward_direction*-rightward_direction*carve_factor;
 				rolling_radian_of_car.roll=atan(-domain.delta_generator(old_position.x,old_position.z).delta_z);
 				rolling_radian_of_car.pitch=atan(domain.delta_generator(old_position.x,old_position.z).delta_x);
 
 				F.x=0; F.y=0; F.z=0;
-				F.x+=-c*velocity.x + is_on_ground*direction_at_x_axis*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
+				F.x+=-c*velocity.x + is_on_ground*forward_direction*cos(rolling_radian_of_car.yaw)*power_from_car.engine;
 				F.y+=m*g-c*velocity.y + keyIsDown('x')*power_from_car.nozzel;
-				F.z+=-c*velocity.z + is_on_ground*direction_at_x_axis*sin(rolling_radian_of_car.yaw)*power_from_car.engine;
+				F.z+=-c*velocity.z + is_on_ground*forward_direction*sin(rolling_radian_of_car.yaw)*power_from_car.engine;
 				const dt=deltaTime/1000, acceleration={x:F.x/m,y:F.y/m,z:F.z/m}, delta_velocity={x:acceleration.x*dt,y:acceleration.y*dt,z:acceleration.z*dt};
 				velocity.x+=delta_velocity.x;
 				velocity.y+=delta_velocity.y;
@@ -188,7 +186,7 @@
 				position.y+=delta_position.y;
 				position.z+=delta_position.z;
 
-				wheels_pitch_radian+=-direction_at_x_axis*100*(delta_position.x*delta_position.x+delta_position.z*delta_position.z);
+				wheels_pitch_radian+=-forward_direction*100*(delta_position.x*delta_position.x+delta_position.z*delta_position.z);
 
 				push();
 					ambientLight(244,138,54);
@@ -203,7 +201,7 @@
 						rotateX(rolling_radian_of_car.roll);
 
 						scale(pixel_per_meter);
-						draw_car(arm_radian, direction_at_z_axis*front_wheel_radian, wheels_pitch_radian);
+						draw_car(arm_radian, rightward_direction*front_wheel_radian, wheels_pitch_radian);
 					pop();
 					push();
 						spotLight(
@@ -214,7 +212,7 @@
 							1);
 						noStroke();
 						textureMode(NORMAL);
-						texture(ground_img); // HACK: set uv-coordinates for all vertexs
+						texture(ground_img);
 						for(let x=domain.min.x; x<domain.max.x; x+=domain.delta) {
 							beginShape(TRIANGLE_STRIP);
 								for(let z=domain.min.z; z<=domain.max.z; z+=domain.delta) {
@@ -234,14 +232,22 @@
 					pop();
 				pop();
 
-				smoothed_camera_yaw+=(rolling_radian_of_car.yaw-smoothed_camera_yaw)*0.02;
-				if(should_track_car) camera(	pixel_per_meter*(position.x+camera_distance*cos(PI+smoothed_camera_yaw)),pixel_per_meter*(position.y+camera_distance/2.5),pixel_per_meter*(position.z+camera_distance*sin(PI+smoothed_camera_yaw)),
-												pixel_per_meter*(position.x),pixel_per_meter*(position.y),pixel_per_meter*(position.z),
-												0,-1,0);
-			}
-
-			function keyPressed(){
-				if(key=='v') should_track_car=!should_track_car;
+				// INFO: === camera works ===
+				if(forward_direction==0){
+					smoothed_camera_yaw+=mouseIsPressed*(((mouseX-pmouseX)>0)-((mouseX-pmouseX)<0))*0.07
+					camera(	pixel_per_meter*(position.x+camera_distance*-cos(smoothed_camera_yaw)),
+							pixel_per_meter*(position.y+camera_distance/2.5),
+							pixel_per_meter*(position.z+camera_distance*-sin(smoothed_camera_yaw)),
+							pixel_per_meter*(position.x),pixel_per_meter*(position.y),pixel_per_meter*(position.z),
+							0,-1,0)
+				} else {
+					smoothed_camera_yaw+=(rolling_radian_of_car.yaw-smoothed_camera_yaw)*0.02;
+					camera(	pixel_per_meter*(position.x+camera_distance*-forward_direction*cos(smoothed_camera_yaw)),
+							pixel_per_meter*(position.y+camera_distance/2.5),
+							pixel_per_meter*(position.z+camera_distance*-forward_direction*sin(smoothed_camera_yaw)),
+							pixel_per_meter*(position.x),pixel_per_meter*(position.y),pixel_per_meter*(position.z),
+							0,-1,0)
+				}
 			}
 		</script>
 	</body>

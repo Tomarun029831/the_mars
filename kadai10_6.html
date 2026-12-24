@@ -136,7 +136,7 @@
 					else if(5*5<powered_radius && powered_radius<=7*7) return {delta_x:-x/5, delta_z:-z/5};
 					return {delta_x:0, delta_z:0};
 				}
-				,min:{x:-10,z:-10}, max:{x:10,z:10}, delta:1};
+				,min:{x:0,z:0}, max:{x:20,z:20}, delta:1};
 
 			// status of motion
 			let F={x:0,y:0,z:0}, position={x:0,y:0,z:0}, velocity={x:0,y:0,z:0};
@@ -213,6 +213,7 @@
 							radians(40),
 							1);
 						noStroke();
+						textureMode(NORMAL);
 						texture(ground_img); // HACK: set uv-coordinates for all vertexs
 						for(let x=domain.min.x; x<domain.max.x; x+=domain.delta) {
 							beginShape(TRIANGLE_STRIP);
@@ -223,10 +224,10 @@
 									//		(1,d1.delta_x,0) x (0,d1.delta_z,1) = (-1) * (d1.delta_x,-1,d1.delta_z)
 									const d1=domain.delta_generator(x,z);
 									normal(-d1.delta_x,1,-d1.delta_z)
-									vertex(pixel_per_meter*x,pixel_per_meter*domain.generator(x,z),pixel_per_meter*z);
+									vertex(pixel_per_meter*x,pixel_per_meter*domain.generator(x,z),pixel_per_meter*z, x/domain.max.x,z/domain.max.z);
 									const d2=domain.delta_generator(x+domain.delta,z);
 									normal(-d2.delta_x,1,-d2.delta_z)
-									vertex(pixel_per_meter*(x+domain.delta),pixel_per_meter*domain.generator(x+domain.delta,z),pixel_per_meter*z);
+									vertex(pixel_per_meter*(x+domain.delta),pixel_per_meter*domain.generator(x+domain.delta,z),pixel_per_meter*z, (x+domain.delta)/domain.max.x,z/domain.max.z);
 								}
 							endShape();
 						}
